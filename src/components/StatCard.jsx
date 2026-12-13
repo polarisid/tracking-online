@@ -10,7 +10,7 @@ const StatCard = ({ title, value, onClick, isActive, iconName, type = 'normal', 
   const isSm = size === 'sm';
 
   const getThemeClasses = () => {
-    if (isActive) return 'bg-slate-900 text-white shadow-xl ring-2 ring-blue-500 ring-offset-2 ring-offset-slate-50 border-transparent';
+    if (isActive) return 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-[0_16px_34px_-14px_rgba(79,110,255,0.9)] border-white/20';
     if (type === 'high') return 'bg-white/80 backdrop-blur-sm bg-gradient-to-br from-white to-red-50/30 hover:to-red-50/70 border-red-200/70 text-red-900 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] hover:border-red-300';
     if (type === 'mid') return 'bg-white/80 backdrop-blur-sm bg-gradient-to-br from-white to-orange-50/30 hover:to-orange-50/70 border-orange-200/70 text-orange-900 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] hover:border-orange-300';
     if (type === 'CI') return 'bg-white/80 backdrop-blur-sm bg-gradient-to-br from-white to-indigo-50/30 hover:to-indigo-50/70 border-indigo-200/70 text-indigo-900 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] hover:border-indigo-300';
@@ -18,7 +18,7 @@ const StatCard = ({ title, value, onClick, isActive, iconName, type = 'normal', 
   };
 
   const getHeaderColor = () => {
-    if (isActive) return 'text-slate-300';
+    if (isActive) return 'text-white/85';
     if (type === 'high') return 'text-red-600';
     if (type === 'mid') return 'text-orange-600';
     if (type === 'CI') return 'text-indigo-600';

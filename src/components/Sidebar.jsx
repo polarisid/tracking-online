@@ -1,5 +1,4 @@
 import React, { useRef } from 'react';
-import { motion } from 'framer-motion';
 import {
   LayoutDashboard, BarChart3, Search, CalendarDays,
   ChevronLeft, ChevronRight, Presentation,
@@ -9,6 +8,7 @@ import {
 import useHomeContext from '../hooks/UseHomeContext';
 import { exportStyledCloudReport } from '../utils/cloudReportExporter';
 import Logo from './Logo';
+import LiquidPill from './ui/LiquidPill';
 
 export const navItems = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/', tab: 0 },
@@ -58,6 +58,7 @@ const Sidebar = ({
   const closeDrawer = () => { if (onMobileClose) onMobileClose(); };
   const pendingInputRef = useRef(null);
   const citiesInputRef = useRef(null);
+  const navRef = useRef(null);
 
   const items = React.useMemo(() => {
     const list = [...navItems];
@@ -73,10 +74,11 @@ const Sidebar = ({
   return (
     <aside
       className={`
-        fixed left-0 top-0 h-full z-40 max-md:z-50
+        app-rail fixed left-0 top-0 h-full z-40 max-md:z-50
+        md:left-2.5 md:top-2.5 md:h-[calc(100%-1.25rem)] md:rounded-2xl md:border
         bg-slate-900/95 backdrop-blur-xl border-r border-slate-800/60
-        shadow-[8px_0_28px_-12px_rgba(0,0,0,0.55)]
-        flex flex-col
+        shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]
+        flex flex-col overflow-hidden
         transition-[width,transform] duration-300 ease-in-out
         ${collapsed ? 'w-16' : 'w-56'}
         max-md:w-64 max-md:max-w-[85vw]
@@ -103,7 +105,12 @@ const Sidebar = ({
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 py-4 px-2 space-y-1 overflow-y-auto">
+      <nav ref={navRef} className="relative flex-1 min-h-0 py-4 px-2 space-y-1 overflow-y-auto">
+        <LiquidPill
+          containerRef={navRef}
+          activeKey={`${activeId}-${collapsed}`}
+          className="left-2 right-2 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 shadow-[0_8px_22px_-8px_rgba(79,110,255,0.85)]"
+        />
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = activeId === item.id;
@@ -111,6 +118,7 @@ const Sidebar = ({
           return (
             <button
               key={item.id}
+              data-pill={isActive ? 'active' : undefined}
               onClick={() => {
                 if (item.tab !== undefined && onTabChange) {
                   onTabChange(item.tab);
@@ -123,26 +131,15 @@ const Sidebar = ({
                 active:scale-[0.98]
                 ${collapsed ? 'justify-center p-3' : 'px-3 py-2.5'}
                 ${isActive
-                  ? 'text-blue-200'
+                  ? 'text-white'
                   : 'text-slate-400 font-medium hover:text-white hover:bg-white/[0.06]'
                 }
               `}
               title={collapsed ? item.label : undefined}
             >
-              {isActive && (
-                // Um único elemento compartilhado (layoutId): ao trocar de aba ele
-                // desliza até o novo item em vez de apagar num e acender no outro.
-                <motion.span
-                  layoutId="nav-active-pill"
-                  className="absolute inset-0 rounded-lg bg-gradient-to-r from-blue-500/20 to-indigo-500/10 shadow-[inset_0_0_0_1px_rgba(99,102,241,0.28)]"
-                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                >
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-blue-400 shadow-[0_0_10px_rgba(96,165,250,0.7)]" />
-                </motion.span>
-              )}
               <Icon
                 size={18}
-                className={`relative shrink-0 transition-colors duration-200 ${isActive ? 'text-blue-300' : 'text-slate-500 group-hover:text-slate-200'}`}
+                className={`relative shrink-0 transition-colors duration-200 ${isActive ? 'text-white' : 'text-slate-500 group-hover:text-slate-200'}`}
               />
               {!collapsed && (
                 <span className={`relative text-sm truncate ${isActive ? 'font-semibold' : ''}`}>{item.label}</span>

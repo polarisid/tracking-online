@@ -65,6 +65,12 @@ const CALENDAR_TYPE_META = [
 
 // Chip de legenda de cor (fundo + borda) usado nas tabelas "Análise de Rota e
 // LTP" — evita repetir o mesmo objeto de estilo 4x por tabela.
+// Status de uma linha de planilha: a cor vem do CSS (index.css / theme-dark.css)
+// e o selo escreve o status, pra não depender só da cor.
+const ROW_STATUS_LABEL = { done: "Concluída", pending: "Pendente", route: "Em rota", exltp: "EX-LTP", ltp: "LTP" };
+const rowClass = (status) => (status ? `row-status row-${status}` : undefined);
+const RowTag = ({ status }) => (status ? <span className="row-tag">{ROW_STATUS_LABEL[status]}</span> : null);
+
 function LegendDot({ background, border, label }) {
   return (
     <span className="flex items-center gap-1.5 text-xs text-slate-600">
@@ -1099,25 +1105,18 @@ const HomePage = ({ activeTab, onTabChange, onUploadPending }) => {
       return id === os1 || id === os2 || id === os3;
     });
 
-    let rowStyle = {};
-    let accentColor = null;
+    let status = null;
 
-    if (inSet(inRouteByStatus.finalizadas)) {
-      rowStyle = { background: '#dcfce7' };
-      accentColor = '#16a34a';
-    } else if (inSet(inRouteByStatus.pendentes)) {
-      rowStyle = { background: '#fee2e2' };
-      accentColor = '#dc2626';
-    } else if (inSet(inRouteByStatus.a_fazer)) {
-      rowStyle = { background: '#dbeafe' };
-      accentColor = '#2563eb';
-    }
+    if (inSet(inRouteByStatus.finalizadas)) status = 'done';
+    else if (inSet(inRouteByStatus.pendentes)) status = 'pending';
+    else if (inSet(inRouteByStatus.a_fazer)) status = 'route';
 
     return (
-      <tr key={rowIndex} style={rowStyle} className="transition-colors">
+      <tr key={rowIndex} className={rowClass(status)}>
         {columns.map((colIndex, i) => (
-          <td key={colIndex} style={i === 0 && accentColor ? { borderLeft: `4px solid ${accentColor}` } : undefined}>
+          <td key={colIndex}>
             {renderBadge(row[colIndex])}
+            {i === 0 && <RowTag status={status} />}
           </td>
         ))}
       </tr>
@@ -1145,36 +1144,25 @@ const HomePage = ({ activeTab, onTabChange, onUploadPending }) => {
     // Busca nome da rota para esta OS
     const routeName = orderRouteMap[os2] || orderRouteMap[os3] || orderRouteMap[os1] || null;
 
-    let rowStyle = {};
-    let accentColor = null;
+    let status = null;
 
-    if (inSet(inRouteByStatus.finalizadas)) {
-      rowStyle = { background: '#dcfce7' };
-      accentColor = '#16a34a';
-    } else if (inSet(inRouteByStatus.pendentes)) {
-      rowStyle = { background: '#fee2e2' };
-      accentColor = '#dc2626';
-    } else if (inSet(inRouteByStatus.a_fazer)) {
-      rowStyle = { background: '#dbeafe' };
-      accentColor = '#2563eb';
-    } else if (aging >= exLtpThreshold) {
-      rowStyle = { background: '#ffe4e6' };
-      accentColor = '#f43f5e';
-    } else if (aging >= ltpThreshold) {
-      rowStyle = { background: '#fef3c7' };
-      accentColor = '#f59e0b';
-    }
+    if (inSet(inRouteByStatus.finalizadas)) status = 'done';
+    else if (inSet(inRouteByStatus.pendentes)) status = 'pending';
+    else if (inSet(inRouteByStatus.a_fazer)) status = 'route';
+    else if (aging >= exLtpThreshold) status = 'exltp';
+    else if (aging >= ltpThreshold) status = 'ltp';
 
     return (
-      <tr key={rowIndex} style={rowStyle} className="transition-colors">
+      <tr key={rowIndex} className={rowClass(status)}>
         {columns.map((colIndex, i) => (
-          <td key={colIndex} style={i === 0 && accentColor ? { borderLeft: `4px solid ${accentColor}` } : undefined}>
+          <td key={colIndex}>
             {colIndex === 38
               ? (routeName
-                  ? <span style={{ fontWeight: 600, color: '#1d4ed8' }}>{routeName}</span>
-                  : <span style={{ color: '#94a3b8', fontSize: 11 }}>—</span>)
+                  ? <span className="text-blue-700 font-semibold">{routeName}</span>
+                  : <span className="text-slate-400 text-[11px]">—</span>)
               : renderBadge(row[colIndex])
             }
+            {i === 0 && <RowTag status={status} />}
           </td>
         ))}
       </tr>
@@ -1232,6 +1220,7 @@ const HomePage = ({ activeTab, onTabChange, onUploadPending }) => {
         dataSource={dataSource}
         lastUpdated={lastUpdated}
         title={TAB_TITLES[activeTab] || "Visão Geral"}
+        subtitle={hasData ? `${(combinedData.length - 1).toLocaleString("pt-BR")} ordens na base` : "Carregue a planilha para começar"}
         futureDays={futureDays}
         onFutureDaysChange={setFutureDays}
       />
@@ -1394,7 +1383,7 @@ const HomePage = ({ activeTab, onTabChange, onUploadPending }) => {
                       key={key}
                       type="button"
                       onClick={() => setCalendarTypeFilter((prev) => ({ ...prev, [key]: !active }))}
-                      className="flex items-center gap-1.5 text-xs font-bold px-2 py-1 rounded-full border transition-all"
+                      className="calendar-type-chip flex items-center gap-1.5 text-xs font-bold px-2 py-1 rounded-full border transition-all"
                       style={active
                         ? { background, borderColor: border, color: text }
                         : { background: "#f8fafc", borderColor: "#e2e8f0", color: "#94a3b8" }}
@@ -1615,8 +1604,9 @@ const HomePage = ({ activeTab, onTabChange, onUploadPending }) => {
                 <>
                   <LegendDot background="#fef3c7" border="#f59e0b" label={`LTP (≥${LTP_DA_THRESHOLD} dias)`} />
                   <LegendDot background="#ffe4e6" border="#f43f5e" label={`EX-LTP (≥${EX_LTP_DA_THRESHOLD} dias)`} />
-                  <LegendDot background="#dbeafe" border="#2563eb" label="Em Rota (A Fazer)" />
-                  <LegendDot background="#dcfce7" border="#16a34a" label="Em Rota (Finalizado)" />
+                  <LegendDot background="#dbeafe" border="#2563eb" label="Em Rota" />
+                  <LegendDot background="#fee2e2" border="#dc2626" label="Pendente" />
+                  <LegendDot background="#dcfce7" border="#16a34a" label="Concluída" />
                 </>
               )}
             </ToggleableComponent>
@@ -1630,8 +1620,9 @@ const HomePage = ({ activeTab, onTabChange, onUploadPending }) => {
                 <>
                   <LegendDot background="#fef3c7" border="#f59e0b" label={`LTP (≥${LTP_DTV_THRESHOLD} dias)`} />
                   <LegendDot background="#ffe4e6" border="#f43f5e" label={`EX-LTP (≥${EX_LTP_DTV_THRESHOLD} dias)`} />
-                  <LegendDot background="#dbeafe" border="#2563eb" label="Em Rota (A Fazer)" />
-                  <LegendDot background="#dcfce7" border="#16a34a" label="Em Rota (Finalizado)" />
+                  <LegendDot background="#dbeafe" border="#2563eb" label="Em Rota" />
+                  <LegendDot background="#fee2e2" border="#dc2626" label="Pendente" />
+                  <LegendDot background="#dcfce7" border="#16a34a" label="Concluída" />
                 </>
               )}
             </ToggleableComponent>
@@ -1647,8 +1638,8 @@ const CalendarContainer = styled.div`
   width: 95%;
   max-width: 1600px;
   margin: 20px auto;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  background-color: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  border: 1px solid var(--color-border);
   border-radius: 16px;
   box-shadow: 0 2px 10px -3px rgba(0, 0, 0, 0.05);
 
@@ -1708,11 +1699,11 @@ const ControlsBar = styled.div`
   align-items: center;
   gap: 1rem;
   margin: 1.5rem 1rem 0.5rem;
-  background: rgba(255, 255, 255, 0.7);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
   backdrop-filter: blur(10px);
   padding: 0.75rem 1.25rem;
   border-radius: 12px;
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  border: 1px solid var(--color-border);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
   width: fit-content;
 
@@ -1736,9 +1727,9 @@ const ControlsBar = styled.div`
     padding: 0.4rem 2rem 0.4rem 0.75rem;
     font-size: 0.75rem;
     font-weight: 700;
-    color: #334155;
-    background-color: #fff;
-    border: 1px solid #e2e8f0;
+    color: var(--color-text-primary);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 8px;
     outline: none;
     cursor: pointer;

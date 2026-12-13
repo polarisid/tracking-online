@@ -18,13 +18,17 @@
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.05);
-  --sidebar-width: 224px;
-  --sidebar-collapsed: 64px;
+  /* largura do menu + respiro de 10px de cada lado (menu flutuante) */
+  --sidebar-width: 244px;
+  --sidebar-collapsed: 84px;
   --header-height: 56px;
 }
 
-/* Google Font Inter */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+/* Títulos e números em destaque */
+.font-display,
+h1, h2 {
+  font-family: 'Outfit', 'Inter', sans-serif;
+}
 
 body {
   min-height: 100vh;
@@ -184,6 +188,30 @@ table tbody tr:nth-child(even) {
 table tbody tr:hover {
   background-color: #eef2ff;
   cursor: pointer;
+}
+
+/* Status da linha (concluída / pendente / em rota / LTP / EX-LTP) */
+tr.row-done    { --status: #16a34a; }
+tr.row-pending { --status: #dc2626; }
+tr.row-route   { --status: #2563eb; }
+tr.row-exltp   { --status: #e11d70; }
+tr.row-ltp     { --status: #d97706; }
+
+table tbody tr.row-status { background-color: color-mix(in srgb, var(--status) 13%, #ffffff); }
+table tbody tr.row-status:hover { background-color: color-mix(in srgb, var(--status) 22%, #ffffff); }
+tr.row-status td:first-child { box-shadow: inset 4px 0 0 var(--status); }
+
+.row-tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--status);
+  color: #fff;
 }
 
 /* Green highlighting for in-route orders */

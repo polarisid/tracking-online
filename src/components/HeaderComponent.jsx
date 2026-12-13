@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Monitor, MonitorOff, Clock, Database, FastForward, X } from 'lucide-react';
+import { ChevronRight, Monitor, MonitorOff, Clock, Database, FastForward, X } from 'lucide-react';
 import { EASE } from './ui/motion';
+import ThemeToggle from './ui/ThemeToggle';
 
 const FUTURE_PRESETS = [1, 2, 3, 5, 7, 10, 14, 30];
 const MAX_FUTURE_DAYS = 60;
@@ -120,7 +121,7 @@ const FutureControl = ({ days, onChange }) => {
   );
 };
 
-const HeaderComponent = ({ presentationMode, onTogglePresentation, dataLoaded = false, dataSource, lastUpdated, title = 'Dashboard', futureDays = 0, onFutureDaysChange }) => {
+const HeaderComponent = ({ presentationMode, onTogglePresentation, dataLoaded = false, dataSource, lastUpdated, title = 'Dashboard', subtitle, futureDays = 0, onFutureDaysChange }) => {
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
@@ -140,24 +141,17 @@ const HeaderComponent = ({ presentationMode, onTogglePresentation, dataLoaded = 
   });
 
   return (
-    <header className="w-full bg-white/70 backdrop-blur-xl border-b border-slate-200/70 sticky top-0 z-30">
+    <>
+    <header className="app-header w-full bg-white/70 backdrop-blur-xl border-b border-slate-200/70 sticky top-0 z-30">
       <div className="max-w-screen-2xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
-        {/* Esquerda: título da área atual + data/hora */}
-        <div className="min-w-0">
-          <div className="h-6 overflow-hidden">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.h1
-                key={title}
-                className="text-slate-800 font-bold text-base leading-6 tracking-tight truncate"
-                initial={{ y: 16, opacity: 0 }}
-                animate={{ y: 0, opacity: 1, transition: { duration: 0.28, ease: EASE } }}
-                exit={{ y: -16, opacity: 0, transition: { duration: 0.12 } }}
-              >
-                {title}
-              </motion.h1>
-            </AnimatePresence>
+        {/* Esquerda: trilha da área atual + data/hora */}
+        <div className="min-w-0 whitespace-nowrap">
+          <div className="flex items-center gap-1.5 text-xs leading-5">
+            <span className="text-slate-400 font-medium max-lg:hidden">Tracking Online</span>
+            <ChevronRight size={12} className="text-slate-300 max-lg:hidden" />
+            <span className="text-slate-800 font-bold truncate">{title}</span>
           </div>
-          <div className="hidden sm:flex items-center gap-1.5 mt-0.5">
+          <div className="hidden lg:flex items-center gap-1.5">
             <Clock size={11} className="text-slate-400" />
             <span className="text-slate-400 text-[11px] font-medium capitalize">{formattedDate} • {formattedTime}</span>
           </div>
@@ -166,20 +160,20 @@ const HeaderComponent = ({ presentationMode, onTogglePresentation, dataLoaded = 
         {/* Direita: origem, sincronização, status e ações */}
         <div className="flex items-center gap-2 sm:gap-2.5">
           {dataLoaded && dataSource && (
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50/80 text-indigo-600 border border-indigo-100/80 text-[10px] font-bold uppercase tracking-wider">
+            <div className="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full whitespace-nowrap bg-indigo-50/80 text-indigo-600 border border-indigo-100/80 text-[10px] font-bold uppercase tracking-wider">
               <Database size={11} className="shrink-0" />
               <span>Base: {dataSource}</span>
             </div>
           )}
           {dataLoaded && lastUpdated && (
-            <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/80 text-slate-600 border border-slate-200/80 text-[10px] font-bold uppercase tracking-wider">
+            <div className="hidden xl:flex items-center gap-1.5 px-3 py-1 rounded-full whitespace-nowrap bg-slate-100/80 text-slate-600 border border-slate-200/80 text-[10px] font-bold uppercase tracking-wider">
               <Clock size={11} className="shrink-0" />
               <span>Sinc: {lastUpdated}</span>
             </div>
           )}
 
           {/* Status dos dados — ponto pulsando quando há dados carregados */}
-          <div className={`flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-full text-xs font-semibold border ${
+          <div className={`flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-full whitespace-nowrap text-xs font-semibold border ${
             dataLoaded
               ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
               : 'bg-slate-100 text-slate-400 border-slate-200'
@@ -190,6 +184,8 @@ const HeaderComponent = ({ presentationMode, onTogglePresentation, dataLoaded = 
             </span>
             <span className="max-sm:hidden">{dataLoaded ? 'Dados carregados' : 'Sem dados'}</span>
           </div>
+
+          <ThemeToggle />
 
           {onFutureDaysChange && dataLoaded && (
             <FutureControl days={futureDays} onChange={onFutureDaysChange} />
@@ -217,6 +213,22 @@ const HeaderComponent = ({ presentationMode, onTogglePresentation, dataLoaded = 
         </div>
       </div>
     </header>
+
+    {/* Título grande da página — rola junto com o conteúdo */}
+    <div className="max-w-screen-2xl mx-auto w-full px-3 sm:px-6 pt-4 sm:pt-6">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={title}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE } }}
+          exit={{ opacity: 0, y: -8, transition: { duration: 0.12 } }}
+        >
+          <h1 className="text-slate-900 font-semibold text-2xl sm:text-[32px] leading-tight tracking-tight">{title}</h1>
+          {subtitle && <p className="text-slate-500 text-xs sm:text-[13px] mt-0.5">{subtitle}</p>}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+    </>
   );
 };
 
